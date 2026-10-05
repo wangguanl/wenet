@@ -46,3 +46,7 @@ runtime/core/grpc/wenet.pb.h
 # Clangd files
 .cache
 compile_commands.json
+
+# --- local runtime: models / caches / artifacts (not versioned) ---
+wenet.egg-info/
+test/resources/local/

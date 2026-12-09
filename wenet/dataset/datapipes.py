@@ -340,6 +340,7 @@ class InterlaveDataPipe(IterDataPipe):
                 weights[i] = 0.
                 exhausted[i] = True
                 if all(exhausted):
+                    self.iters = None
                     return
                 weights = [weight / sum(weights) for weight in weights]
 
@@ -416,7 +417,11 @@ class TarsDataPipe(IterDataPipe):
                             prev_prefix = prefix
                     if prev_prefix is not None:
                         example['key'] = prev_prefix
-                        yield example
+                        # The last example of a shard has no following file to
+                        # trigger the check above, so apply it here as well:
+                        # never emit a half-parsed example.
+                        if valid:
+                            yield example
             except Exception as ex:
                 msg = 'In tar_file_and_group: {} when processing {}'.format(
                     ex, sample['line'])
